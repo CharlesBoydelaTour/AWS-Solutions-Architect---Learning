@@ -1,2 +1,0 @@
-# This directory holds dev-time tooling that is NOT shipped to the runtime.
-# Populated by an optional later task: seed_deck.py (Markdown -> deck.js).
