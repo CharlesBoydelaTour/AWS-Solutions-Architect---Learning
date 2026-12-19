@@ -31,9 +31,9 @@ Free, offline study app for cloud, networking, programming and security certific
 | Track | Courses |
 |-------|---------|
 | AWS | Cloud Practitioner, AI Practitioner, Solutions Architect Associate, Developer, CloudOps Engineer, Data Engineer, ML Engineer, Solutions Architect Professional, DevOps Engineer Pro, Generative AI Developer Pro, Advanced Networking, Security Specialty |
-| Networking | Cisco CCNA, CCNP ENCOR, CCNP DCCOR · CompTIA Network+ · Fortinet FCA FortiGate Operator, FCP FortiGate Administrator |
+| Networking | Cisco CCNA, CCNP ENCOR, CCNP DCCOR, CCNP Security (SCOR, also listed under Security) · CompTIA Network+ · Fortinet FCA FortiGate Operator, FCP FortiGate Administrator |
 | Programming & AI | Python, Java SE 21, Go, Rust, C++20 · Algorithms & Data Structures · Anthropic Academy: Claude API, Model Context Protocol, Claude Code |
-| Security (coming soon) | Security+, CySA+, PenTest+, SecAI+, BTL1, HTB CDSA / CPTS / CWEE / CAPE, CCNP Security |
+| Security | CompTIA Security+, CySA+, PenTest+, SecAI+ · Security Blue Team BTL1 · HTB CDSA · Cisco CCNP Security (SCOR) · *Coming soon:* HTB CPTS, CWEE, CAPE |
 
 "Coming soon" courses are listed with their exam domains but have no built-in cards or questions yet. Their pages link to the deck generator, so you can build a deck from the official objectives document. Developers can also add built-in content (see *Adding content*).
 

@@ -6,6 +6,7 @@
 //      StudyHub.library.register("<id>", { cards: [...], questions: [...] }).
 //   3. Run `python3 tools/validate_content.py` to check it.
 // An entry with `status: "planned"` (and no `file`) is listed as "Coming soon".
+// `alsoIn: ["<group id>"]` lists an entry in other groups too, under the same tier.
 //
 // exam.target is the practice-score percentage treated as "passing" by the
 // grading scale. When omitted it is derived from `passing` ("720 / 1000" → 72%)
@@ -591,7 +592,7 @@
       // ------------------------------------------------------------ Security (catalog entries; content not yet added)
       {
         id: "comptia-security-plus",
-        status: "planned",
+        file: "data/certs/comptia-security-plus.js",
         group: "security",
         tier: "CompTIA",
         vendor: "CompTIA",
@@ -610,7 +611,7 @@
       },
       {
         id: "comptia-cysa",
-        status: "planned",
+        file: "data/certs/comptia-cysa.js",
         group: "security",
         tier: "CompTIA",
         vendor: "CompTIA",
@@ -628,7 +629,7 @@
       },
       {
         id: "comptia-pentest",
-        status: "planned",
+        file: "data/certs/comptia-pentest.js",
         group: "security",
         tier: "CompTIA",
         vendor: "CompTIA",
@@ -647,7 +648,7 @@
       },
       {
         id: "comptia-secai",
-        status: "planned",
+        file: "data/certs/comptia-secai.js",
         group: "security",
         tier: "CompTIA",
         vendor: "CompTIA",
@@ -665,7 +666,7 @@
       },
       {
         id: "sbt-btl1",
-        status: "planned",
+        file: "data/certs/sbt-btl1.js",
         group: "security",
         tier: "Blue Team",
         vendor: "Security Blue Team",
@@ -686,7 +687,7 @@
       },
       {
         id: "htb-cdsa",
-        status: "planned",
+        file: "data/certs/htb-cdsa.js",
         group: "security",
         tier: "Hack The Box",
         vendor: "Hack The Box",
@@ -765,8 +766,9 @@
       },
       {
         id: "cisco-ccnp-security",
-        status: "planned",
+        file: "data/certs/cisco-ccnp-security.js",
         group: "security",
+        alsoIn: ["networking"],
         tier: "Cisco",
         vendor: "Cisco",
         code: "SCOR 350-701",

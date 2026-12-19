@@ -91,7 +91,9 @@
     var html = "";
     var shown = 0;
     cat.groups.forEach(function (g) {
-      var inGroup = cat.certs.filter(function (c) { return c.group === g.id && matches(c); });
+      var inGroup = cat.certs.filter(function (c) {
+        return (c.group === g.id || (c.alsoIn || []).indexOf(g.id) !== -1) && matches(c);
+      });
       if (!inGroup.length) return;
       shown += inGroup.length;
       html += '<section class="group" aria-labelledby="g-' + g.id + '">';
