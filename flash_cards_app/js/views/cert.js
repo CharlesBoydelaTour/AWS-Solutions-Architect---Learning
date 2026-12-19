@@ -7,7 +7,7 @@
   var esc = U.escapeHtml;
 
   // Remembered per page load so returning from a session keeps your choices.
-  var prefs = { cardMode: "due", cardLimit: "20", quizCount: "10", quizSource: "all", quizFormat: "all", quizExam: "0" };
+  var prefs = { cardMode: "due", cardLimit: "20", quizCount: "10", quizSource: "all", quizFormat: "all", quizExam: "0", problemLevel: "", problemSource: "all" };
 
   function inDomain(items, domain) {
     return domain ? items.filter(function (x) { return x.domain === domain; }) : items;
@@ -137,10 +137,10 @@
       '<ul class="history">' +
       list
         .map(function (s) {
-          var label = s.type === "quiz" ? (s.exam ? "Exam-style quiz" : "Practice quiz") : "Flashcards";
+          var label = s.type === "quiz" ? (s.exam ? "Exam-style quiz" : "Practice quiz") : s.type === "problems" ? "Coding problems" : "Flashcards";
           var where = s.domain ? SH.library.domainName(cert, s.domain) : "All " + (cert.domainLabel || "domain") + "s";
           return (
-            '<li><span class="h-type ' + (s.type === "quiz" ? "quiz" : "cards") + '">' + esc(label) + "</span>" +
+            '<li><span class="h-type ' + (s.type === "cards" ? "cards" : "quiz") + '">' + esc(label) + "</span>" +
             '<span class="h-where">' + esc(where) + "</span>" +
             '<span class="h-score">' + s.correct + "/" + s.total + " · " + U.pct(s.correct, s.total) + "%</span>" +
             '<span class="muted">' + esc(U.relativeDay(s.day)) + "</span></li>"
@@ -148,6 +148,44 @@
         })
         .join("") +
       "</ul>"
+    );
+  }
+
+  // "Part of a stack" panel: the core exam plus the concentrations to choose from.
+  function stackPanel(cert) {
+    var st = SH.library.stackOf(cert);
+    if (!st) return "";
+    var members = SH.library.stackMembers(st.id);
+    var core = members.filter(function (c) { return c.stackRole === "core"; });
+    var focus = members.filter(function (c) { return c.stackRole !== "core"; });
+    function row(c) {
+      var rec = SH.store.peek(c.id);
+      var s = rec && rec.summary ? rec.summary : null;
+      var p = s ? U.pct(s.mastered || 0, s.cards || 0) : 0;
+      var here = c.id === cert.id;
+      return (
+        '<li class="sp-item' + (here ? " here" : "") + '">' +
+        (here ? '<span class="sp-link" aria-current="page">' : '<a class="sp-link" href="' + UI.href(["cert", c.id]) + '">') +
+        '<span class="sp-code">' + esc(c.code) + "</span>" +
+        '<span class="sp-name">' + esc(c.name) + "</span>" +
+        '<span class="sp-pct">' + (SH.celebrate && SH.celebrate.passed(c.id) ? "🎓 passed" : SH.library.isPlanned(c) ? "planned" : p + "% mastered") + "</span>" +
+        (here ? "</span>" : "</a>") +
+        "</li>"
+      );
+    }
+    var bestFocus = focus.reduce(function (m, c) {
+      var rec = SH.store.peek(c.id);
+      return Math.max(m, rec && rec.summary ? U.pct(rec.summary.mastered || 0, rec.summary.cards || 0) : 0);
+    }, 0);
+    return (
+      '<section class="panel flat stack-panel" aria-labelledby="sp-h">' +
+      '<p class="eyebrow">Certification stack</p>' +
+      '<h2 id="sp-h">' + esc(st.name) + "</h2>" +
+      '<p class="muted">' + esc(st.rule || "") + "</p>" +
+      '<div class="sp-cols"><div><h3 class="tier">Core exam · required</h3><ul class="sp-list">' + core.map(row).join("") + "</ul></div>" +
+      "<div><h3 class=\"tier\">Concentrations · pick one" + (focus.length ? ' <span class="muted small">(best so far ' + bestFocus + "% mastered)</span>" : "") + "</h3>" +
+      '<ul class="sp-list">' + focus.map(row).join("") + "</ul></div></div>" +
+      "</section>"
     );
   }
 
@@ -160,7 +198,7 @@
       '<p class="eyebrow"><span class="badge">' + esc(cert.vendor) + "</span> " + esc(cert.code) + (cert.tier ? " · " + esc(cert.tier) : "") + "</p>" +
       "<h1>" + esc(cert.name) + "</h1>" +
       '<p class="lede">' + esc(cert.summary) + "</p>" + factsHtml(cert) +
-      "</div></header>" +
+      "</div></header>" + stackPanel(cert) +
       '<section class="panel flat" aria-labelledby="pl-h"><h2 id="pl-h">Content coming soon</h2>' +
       '<p class="muted">This certification is listed in the catalog, but its built-in flashcards and questions haven\'t been added yet.</p>' +
       '<div class="callout"><div><strong>Build it from the official objectives</strong>' +
@@ -227,7 +265,19 @@
     });
 
     var cards = inDomain(content.cards, domain);
-    var questions = inDomain(content.questions, domain);
+    // Coding problems have their own panel; the quiz panel counts the rest.
+    var isProblem = function (q) { return q.type === "problem"; };
+    var allProblems = content.questions.filter(isProblem);
+    var problems = inDomain(allProblems, domain);
+    var questions = inDomain(content.questions.filter(function (q) { return !isProblem(q); }), domain);
+    var ps = quizStats(problems, record);
+    var levelSizes = { "": problems.length };
+    SH.library.LEVELS.forEach(function (l) {
+      levelSizes[l] = problems.filter(function (q) { return q.level === l; }).length;
+    });
+    if (!levelSizes[prefs.problemLevel]) prefs.problemLevel = "";
+    var problemSizes = { all: problems.length, missed: ps.missed, unseen: ps.unseen };
+    if (!problemSizes[prefs.problemSource]) prefs.problemSource = "all";
     var cs = SH.scheduler.stats(cards, record.cards, today);
     var qs = quizStats(questions, record);
     var weak = cards.filter(function (c) {
@@ -266,10 +316,13 @@
             : "")
         : "") +
       (cert.note ? '<p class="note">' + esc(cert.note) + "</p>" : "") +
+      (SH.celebrate && SH.celebrate.passed(cert.id) ? '<p class="passed-note">🎓 Passed in practice — best score ' + SH.celebrate.passed(cert.id).best + "%" + (SH.celebrate.passed(cert.id).exam ? " (exam mode)" : "") + "</p>" : "") +
       "</div>" +
       '<div class="cert-ring">' + UI.ring(U.pct(allStats.mastered, allStats.total), "mastered") +
       '<p class="muted small">' + allStats.mastered + " of " + allStats.total + " cards</p></div>" +
       "</header>" +
+
+      stackPanel(cert) +
 
       '<section aria-labelledby="focus-h"><h2 id="focus-h" class="section-label">Focus area</h2>' +
       domainChips(cert, domain, content.cards, content.questions) + "</section>" +
@@ -365,7 +418,9 @@
       '<button class="btn primary block" type="button" data-start="quiz"' + (questions.length ? "" : " disabled") + ">Start quiz</button>" +
       (lastQuiz ? '<p class="muted small center">Last quiz: ' + lastQuiz.correct + "/" + lastQuiz.total + " (" + U.pct(lastQuiz.correct, lastQuiz.total) + "%) " + esc(U.relativeDay(lastQuiz.day)) + "</p>" : "") +
       "</section>" +
+      (allProblems.length ? problemsPanel() : "") +
       "</div>" +
+      (cert.game && SH.gameKit ? gamePanel() : "") +
 
       readinessHtml(cert, content, record, today) +
 
@@ -382,6 +437,65 @@
       (content.issues.length ? '<p class="muted small">' + content.issues.length + " content issue(s) skipped — see the browser console.</p>" : "") +
       "</footer></div>";
 
+    function gamePanel() {
+      var gp = SH.gameKit.profile(cert.id).get();
+      var li = SH.gameKit.levelInfo(gp.xp);
+      var lang = SH.lang.dialect(cert.game).name;
+      return (
+        '<section class="panel game-panel" aria-labelledby="gm-h">' +
+        '<div class="gp-text"><p class="eyebrow">Game mode · played in ' + esc(lang) + "</p>" +
+        '<h2 id="gm-h">Code Arcade</h2>' +
+        '<p class="muted">Four games you control only by typing ' + esc(lang) + ": <b>Code Racer</b> (neon racing; checkpoint questions charge your nitro), <b>Syntax Quest</b> (an adventure where spells only land if you answer correctly) , <b>Byte Tamers</b> (catch and battle code creatures) and <b>Ashen Wilds</b> (a first-person hack-and-slash). Answers count toward your quiz stats.</p>" +
+        '<div class="gp-stats"><span class="gp-lv">Lv ' + li.level + '</span><span class="xpbar"><i style="width:' + li.pct + '%"></i></span><span>' + gp.xp + " XP · ◎ " + gp.coins + "</span></div></div>" +
+        '<div class="gp-side"><code class="gp-code">' + esc(SH.lang.format(cert.game, "arcade", "play", ["race"])) + "</code>" +
+        '<a class="btn primary" href="' + UI.href(["cert", cert.id, "game"]) + '">Open the arcade</a></div>' +
+        "</section>"
+      );
+    }
+
+    function problemsPanel() {
+      var solved = problems.length - ps.unseen - ps.missed;
+      return (
+        '<section class="panel" aria-labelledby="cp-h">' +
+        '<div class="panel-head"><div><h2 id="cp-h">Coding problems</h2>' +
+        '<p class="muted">' + U.plural(problems.length, "problem") + " in " + esc(focusName) + " · write the code, compare with a reference, grade yourself</p></div>" +
+        '<div class="kpi"><strong>' + solved + '</strong><span>solved</span></div></div>' +
+        UI.stackedBar(
+          [
+            { value: solved, cls: "s-mastered", label: "Solved" },
+            { value: ps.missed, cls: "s-missed", label: "Not yet" },
+            { value: ps.unseen, cls: "s-new", label: "Unseen" },
+          ],
+          problems.length
+        ) +
+        '<ul class="legend"><li><i class="s-mastered"></i>Solved ' + solved + "</li>" +
+        '<li><i class="s-missed"></i>Not yet ' + ps.missed + "</li>" +
+        '<li><i class="s-new"></i>Unseen ' + ps.unseen + "</li></ul>" +
+        '<div class="field"><span class="field-label">Level</span>' +
+        segmented("problemLevel", prefs.problemLevel, {
+          label: "Problem level",
+          items: [{ value: "", label: "All", count: levelSizes[""], disabled: !levelSizes[""] }].concat(
+            SH.library.LEVELS.map(function (l) {
+              return { value: l, label: l.charAt(0).toUpperCase() + l.slice(1), count: levelSizes[l], disabled: !levelSizes[l] };
+            })
+          ),
+        }) +
+        "</div>" +
+        '<div class="field"><span class="field-label">Problems</span>' +
+        segmented("problemSource", prefs.problemSource, {
+          label: "Which problems",
+          items: [
+            { value: "all", label: "All", count: problemSizes.all, disabled: !problemSizes.all },
+            { value: "missed", label: "Not yet", count: problemSizes.missed, disabled: !problemSizes.missed },
+            { value: "unseen", label: "Unseen", count: problemSizes.unseen, disabled: !problemSizes.unseen },
+          ],
+        }) +
+        "</div>" +
+        '<button class="btn primary block" type="button" data-start="problems"' + (problems.length ? "" : " disabled") + ">Start coding problems</button>" +
+        "</section>"
+      );
+    }
+
     container.addEventListener("change", function (e) {
       var t = e.target;
       if (t.name && Object.prototype.hasOwnProperty.call(prefs, t.name)) prefs[t.name] = t.value;
@@ -395,7 +509,9 @@
       }
       var start = e.target.closest("[data-start]");
       if (start) {
-        if (start.getAttribute("data-start") === "cards") {
+        if (start.getAttribute("data-start") === "problems") {
+          ctx.navigate(UI.href(["cert", cert.id, "quiz"], { d: domain, src: prefs.problemSource, fmt: "problem", lvl: prefs.problemLevel, n: 0 }));
+        } else if (start.getAttribute("data-start") === "cards") {
           ctx.navigate(UI.href(["cert", cert.id, "cards"], { d: domain, mode: prefs.cardMode, n: prefs.cardLimit }));
         } else {
           ctx.navigate(

@@ -4,7 +4,8 @@
 //   #/                          home: all certifications
 //   #/cert/:id?d=domain         certification overview
 //   #/cert/:id/cards?d&mode&n   flashcard session
-//   #/cert/:id/quiz?d&src&n&exam practice quiz
+//   #/cert/:id/quiz?d&src&n&exam practice quiz (fmt=problem&lvl= for coding problems)
+//   #/cert/:id/game[/race|/quest] arcade for language courses
 //   #/decks/new                 create a custom deck
 //   #/decks/:id/edit            edit a custom deck
 //   #/decks/generate            generate a deck from an exam-objectives document
@@ -44,6 +45,7 @@
     if (p[0] === "cert" && p[1]) {
       if (p[2] === "cards") return { view: SH.views.flashcards, params: [p[1]] };
       if (p[2] === "quiz") return { view: SH.views.quiz, params: [p[1]] };
+      if (p[2] === "game") return { view: SH.views.game, params: [p[1], p[3] || ""] };
       return { view: SH.views.cert, params: [p[1]] };
     }
     return { view: SH.views.home, params: [] };

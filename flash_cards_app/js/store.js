@@ -8,7 +8,7 @@
 //     [certId]: {
 //       cards:     { [cardId]: { box, due, seen, right, wrong, last } },
 //       questions: { [questionId]: { seen, right, lastCorrect, last } },
-//       sessions:  [ { type: "cards" | "quiz", day, total, correct, domain } ],  // newest last
+//       sessions:  [ { type: "cards" | "quiz" | "problems", day, total, correct, domain } ],  // newest last
 //       summary:   { cards, questions, mastered, lastVisited }  // cached for the home page
 //     }
 //   }

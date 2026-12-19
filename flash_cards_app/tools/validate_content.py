@@ -10,6 +10,8 @@ Checks, per certification in data/catalog.js (entries with status "planned" are 
   * its body parses as JSON
   * cards: non-empty front/back, a known domain id
   * typed questions (type: "input"): a non-empty accepted answer (or list)
+  * coding problems (type: "problem"): a reference solution, a level of
+    beginner/intermediate/advanced, list-valued examples/checks
   * multiple-choice questions: prompt, >= 2 distinct non-empty options, answer index/indices in range,
     a known domain id, an explanation (warning), "Choose N" wording for multi-answer (warning)
   * ids are unique (explicit ids and the ids the app derives from text)
@@ -22,6 +24,7 @@ import os
 import re
 import sys
 
+LEVELS = ("beginner", "intermediate", "advanced")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -62,6 +65,35 @@ def load_content(path, cert_id):
     return json.loads(body)
 
 
+DIAGRAM_KINDS = {"router", "switch", "l3switch", "firewall", "server", "pc", "laptop", "phone", "ap", "wlc", "cloud",
+                 "internet", "lb", "ids", "db", "vpn", "storage", "camera", "unknown"}
+
+
+def diagram_errors(d):
+    """Mirror of StudyHub.diagram.check in js/diagram.js."""
+    if not isinstance(d, dict) or not isinstance(d.get("nodes"), list) or not d["nodes"]:
+        return ["diagram needs a non-empty nodes list"]
+    errs, ids = [], set()
+    for i, n in enumerate(d["nodes"]):
+        nid = n.get("id") if isinstance(n, dict) else None
+        if not nid:
+            errs.append("node %d has no id" % i)
+            continue
+        if nid in ids:
+            errs.append("duplicate node id %s" % nid)
+        ids.add(nid)
+        if n.get("kind") not in DIAGRAM_KINDS:
+            errs.append("node %s has unknown kind %r" % (nid, n.get("kind")))
+        if not all(isinstance(n.get(k), (int, float)) for k in ("x", "y")):
+            errs.append("node %s needs numeric x and y" % nid)
+        elif not (0 <= n["x"] <= d.get("w", 640) and 0 <= n["y"] <= d.get("h", 280)):
+            errs.append("node %s is outside the %sx%s canvas" % (nid, d.get("w", 640), d.get("h", 280)))
+    for i, l in enumerate(d.get("links", [])):
+        if not isinstance(l, dict) or l.get("a") not in ids or l.get("b") not in ids:
+            errs.append("link %d references a missing node" % i)
+    return errs
+
+
 def nonempty(v):
     return isinstance(v, str) and v.strip() != ""
 
@@ -69,14 +101,14 @@ def nonempty(v):
 def validate(cert):
     errors, warnings = [], []
     if cert.get("status") == "planned" or not cert.get("file"):
-        return {"errors": [], "warnings": [], "cards": 0, "questions": 0, "typed": 0, "planned": True}
+        return {"errors": [], "warnings": [], "cards": 0, "questions": 0, "typed": 0, "problems": 0, "planned": True}
     path = os.path.join(ROOT, cert["file"])
     if not os.path.exists(path):
-        return {"errors": ["missing file " + cert["file"]], "warnings": [], "cards": 0, "questions": 0, "typed": 0}
+        return {"errors": ["missing file " + cert["file"]], "warnings": [], "cards": 0, "questions": 0, "typed": 0, "problems": 0}
     try:
         content = load_content(path, cert["id"])
     except Exception as exc:  # noqa: BLE001 — report any parse problem
-        return {"errors": ["%s: %s" % (cert["file"], exc)], "warnings": [], "cards": 0, "questions": 0, "typed": 0}
+        return {"errors": ["%s: %s" % (cert["file"], exc)], "warnings": [], "cards": 0, "questions": 0, "typed": 0, "problems": 0}
 
     domains = {d["id"]: {"cards": 0, "questions": 0} for d in cert["domains"]}
     seen = set()
@@ -97,8 +129,10 @@ def validate(cert):
             continue
         domains[c["domain"]]["cards"] += 1
         check_id("c", c, c["front"], label)
+        if "diagram" in c:
+            errors.extend("%s %s" % (label, e) for e in diagram_errors(c["diagram"]))
 
-    typed = 0
+    typed = problems = 0
     for i, q in enumerate(content.get("questions", []), 1):
         label = "question #%d" % i
         if not nonempty(q.get("prompt")):
@@ -109,6 +143,25 @@ def validate(cert):
             continue
         if not nonempty(q.get("explanation")):
             warnings.append(label + " has no explanation")
+        if "diagram" in q:
+            errors.extend("%s %s" % (label, e) for e in diagram_errors(q["diagram"]))
+
+        if q.get("type") == "problem":
+            if not nonempty(q.get("solution")):
+                errors.append(label + " (problem) needs a reference solution")
+                continue
+            if q.get("level") not in LEVELS:
+                errors.append("%s (problem) level %r is not one of %s" % (label, q.get("level"), "/".join(LEVELS)))
+            for key in ("examples", "checks"):
+                v = q.get(key)
+                if v is not None and not (isinstance(v, list) and all(nonempty(x) for x in v)):
+                    errors.append("%s (problem) %s must be a list of non-empty strings" % (label, key))
+            if not q.get("checks"):
+                warnings.append(label + " (problem) has no checks list")
+            problems += 1
+            domains[q["domain"]]["questions"] += 1
+            check_id("q", q, q["prompt"] + (q.get("starter") or ""), label)
+            continue
 
         if q.get("type") == "input":
             ans = q.get("answer")
@@ -151,6 +204,7 @@ def validate(cert):
         "cards": len(content.get("cards", [])),
         "questions": len(content.get("questions", [])),
         "typed": typed,
+        "problems": problems,
     }
 
 
@@ -163,24 +217,25 @@ def main():
         print("ERROR: duplicate certification ids in catalog")
         total_errors += 1
 
-    print("%-24s %6s %10s %6s  %s" % ("certification", "cards", "questions", "typed", "status"))
-    print("-" * 68)
-    sum_c = sum_q = sum_t = 0
+    print("%-24s %6s %10s %6s %9s  %s" % ("certification", "cards", "questions", "typed", "problems", "status"))
+    print("-" * 78)
+    sum_c = sum_q = sum_t = sum_p = 0
     for cert in catalog["certs"]:
         r = validate(cert)
         sum_c += r["cards"]
         sum_q += r["questions"]
         sum_t += r["typed"]
+        sum_p += r["problems"]
         status = "coming soon" if r.get("planned") else "ok" if not r["errors"] and not r["warnings"] else "%d error(s), %d warning(s)" % (len(r["errors"]), len(r["warnings"]))
-        print("%-24s %6d %10d %6d  %s" % (cert["id"], r["cards"], r["questions"], r["typed"], status))
+        print("%-24s %6d %10d %6d %9d  %s" % (cert["id"], r["cards"], r["questions"], r["typed"], r["problems"], status))
         for e in r["errors"]:
             print("    ERROR   " + e)
         for w in r["warnings"]:
             print("    warning " + w)
         total_errors += len(r["errors"])
         total_warnings += len(r["warnings"])
-    print("-" * 68)
-    print("%-24s %6d %10d %6d" % ("total", sum_c, sum_q, sum_t))
+    print("-" * 78)
+    print("%-24s %6d %10d %6d %9d" % ("total", sum_c, sum_q, sum_t, sum_p))
 
     if total_errors or (strict and total_warnings):
         sys.exit(1)

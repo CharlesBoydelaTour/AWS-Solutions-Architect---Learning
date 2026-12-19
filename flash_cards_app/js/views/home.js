@@ -53,6 +53,8 @@
       '<a class="tile ' + UI.vendorClass(cert.vendor) + (SH.library.isPlanned(cert) ? " planned" : "") + '" href="' + UI.href(["cert", cert.id]) + '">' +
       '<div class="tile-top"><span class="badge">' + esc(cert.vendor) + "</span>" +
       '<span class="code">' + esc(cert.code) + "</span></div>" +
+      (SH.celebrate && SH.celebrate.passed(cert.id) ? '<span class="passed-pill" title="Passed in practice">🎓 Passed</span>' : "") +
+      (cert.stackRole ? '<span class="stack-role ' + (cert.stackRole === "core" ? "core" : "focus") + '">' + (cert.stackRole === "core" ? "Core · required" : "Concentration") + "</span>" : "") +
       '<h3 class="tile-name">' + esc(cert.name) + "</h3>" +
       '<p class="tile-sum">' + esc(cert.summary) + "</p>" +
       progressLine(cert) +
@@ -100,9 +102,17 @@
       html += '<header class="group-head"><h2 id="g-' + g.id + '">' + esc(g.title) + "</h2>";
       html += '<p class="muted">' + esc(g.blurb) + "</p></header>";
       (g.tiers || [null]).forEach(function (tier) {
-        var certs = inGroup.filter(function (c) { return !tier || c.tier === tier; });
+        // Stack groups (g.byStack) file each course under its stack's name, core first.
+        var certs = inGroup.filter(function (c) {
+          if (!tier) return true;
+          if (g.byStack) { var st = SH.library.stackOf(c); return !!st && st.name === tier; }
+          return c.tier === tier;
+        });
+        if (g.byStack) certs.sort(function (a, b) { return (a.stackRole === "core" ? 0 : 1) - (b.stackRole === "core" ? 0 : 1); });
         if (!certs.length) return;
         if (tier) html += '<h3 class="tier">' + esc(tier) + "</h3>";
+        var stHead = g.byStack && tier ? SH.library.stacks().filter(function (s) { return s.name === tier; })[0] : null;
+        if (stHead && stHead.rule) html += '<p class="muted small stack-rule">' + esc(stHead.rule) + "</p>";
         html += '<div class="grid">' + certs.map(tile).join("") + "</div>";
       });
       html += "</section>";

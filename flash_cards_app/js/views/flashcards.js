@@ -71,7 +71,7 @@
       '<div class="flip" id="fc-card" aria-live="polite">' +
       '<div class="flip-inner">' +
       '<div class="face front"><div class="face-meta"><span id="fc-domain" class="tag"></span><span id="fc-topic" class="muted small"></span></div>' +
-      '<p id="fc-front" class="face-text"></p><p class="face-hint muted small">Tap the card or press Space to reveal</p></div>' +
+      '<p id="fc-front" class="face-text"></p><div id="fc-diagram"></div><p class="face-hint muted small">Tap the card or press Space to reveal</p></div>' +
       '<div class="face back"><div class="face-meta"><span class="tag answer">Answer</span></div>' +
       '<p id="fc-back" class="face-text"></p></div>' +
       "</div></div>" +
@@ -83,6 +83,7 @@
       card: container.querySelector("#fc-card"),
       front: container.querySelector("#fc-front"),
       back: container.querySelector("#fc-back"),
+      diagram: container.querySelector("#fc-diagram"),
       domain: container.querySelector("#fc-domain"),
       topic: container.querySelector("#fc-topic"),
       actions: container.querySelector("#fc-actions"),
@@ -99,6 +100,7 @@
       revealed = false;
       el.card.classList.remove("flipped");
       el.front.textContent = card.front;
+      el.diagram.innerHTML = card.diagram && SH.diagram ? SH.diagram.block(card.diagram) : "";
       el.back.textContent = card.back;
       el.back.classList.toggle("mono", !!card.code);
       el.domain.textContent = SH.library.domainName(cert, card.domain);
@@ -171,6 +173,15 @@
         '<div class="summary-actions">' +
         '<a class="btn primary" href="' + UI.href(["cert", cert.id, "cards"], ctx.query) + '" data-restart>Study again</a>' +
         '<a class="btn" href="' + backHref + '">Back to ' + esc(cert.code) + "</a></div></div>";
+
+      if (SH.celebrate) {
+        var all = SH.scheduler.stats(content.cards, SH.store.cert(cert.id).cards, U.dayKey());
+        if (all.total && all.mastered === all.total && SH.celebrate.once("mastered:" + cert.id)) {
+          SH.celebrate({ size: "big", icon: "🧠", title: "Deck mastered!", message: "All " + all.total + " " + cert.code + " flashcards are mastered." });
+        } else if (ids.length >= 10 && right === ids.length) {
+          SH.celebrate({ size: "small", icon: "✨", title: "Perfect session!", message: ids.length + " of " + ids.length + " on the first try." });
+        }
+      }
 
       // Same hash → hashchange won't fire, so restart explicitly.
       container.querySelector("[data-restart]").addEventListener("click", function (e) {

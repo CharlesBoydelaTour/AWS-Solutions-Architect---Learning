@@ -8,6 +8,9 @@
 //
 // Card:     { id?, domain, topic?, front, back, priority? }
 // Card:     add `code: true` to show the back in a monospace code style.
+// Cards and questions may carry `diagram` (network/architecture drawing):
+//   { nodes: [{ id, kind, label?, x, y }], links?: [{ a, b, label?, style? }], zones?: [...] }
+//   — see js/diagram.js for the kinds and styles.
 // Question (multiple choice):
 //   { id?, domain, topic?, prompt, code?, options: [...], answer: 1 | [0, 2], explanation }
 //   - `answer` is a zero-based index (or an array of indices for "choose two").
@@ -18,6 +21,12 @@
 //     quote-style differences (see StudyHub.util.normalizeAnswer).
 //   - `anyOrder: true` (CLI questions) keeps the first word fixed and accepts
 //     the remaining flags/arguments in any order; a leading sudo is ignored.
+// Question (coding problem — self-graded against a reference solution):
+//   { type: "problem", domain, topic?, level: beginner|intermediate|advanced,
+//     prompt, starter?, examples?: [..], hint?, solution, checks?: [..], explanation }
+//   - `starter` pre-fills the editor; `checks` lists what a correct solution
+//     must do and is shown with the reference `solution` for self-grading.
+//   - Problems are practiced from the "Coding problems" panel, not quizzes.
 //   - `code` is optional context shown above the input, e.g. a snippet with ____.
 //   - `domain` is always a domain id from the catalog entry.
 //   - `id` is optional; when absent a stable id is derived from the text, so
@@ -29,6 +38,7 @@
   var SH = (root.StudyHub = root.StudyHub || {});
   var U = SH.util;
 
+  var LEVELS = ["beginner", "intermediate", "advanced"];
   var registered = {}; // certId -> raw content
   var normalized = {}; // certId -> { cards, questions, issues }
   var pending = {}; // certId -> Promise
@@ -100,8 +110,16 @@
         back: c.back,
         priority: !!c.priority,
         code: !!c.code,
+        diagram: diagramOf(c, "Card #" + (i + 1)),
       });
     });
+
+    function diagramOf(x, label) {
+      if (!x.diagram) return null;
+      var bad = SH.diagram ? SH.diagram.check(x.diagram) : [];
+      if (bad.length) { issues.push(label + " has a broken diagram: " + bad[0]); return null; }
+      return x.diagram;
+    }
 
     var questions = [];
     (raw.questions || []).forEach(function (q, i) {
@@ -114,7 +132,33 @@
         topic: nonEmpty(q.topic) ? q.topic : "",
         prompt: q.prompt,
         explanation: nonEmpty(q.explanation) ? q.explanation : "",
+        diagram: diagramOf(q, "Question #" + (i + 1)),
       };
+
+      if (q.type === "problem") {
+        // Coding problem: written in an editor, compared with a reference
+        // solution and self-graded (the browser can't run the language).
+        if (!nonEmpty(q.solution)) {
+          issues.push("Question #" + (i + 1) + " (problem) has no reference solution.");
+          return;
+        }
+        var pid = uniqueId("q", q, q.prompt + (q.starter || ""));
+        if (!pid) return;
+        var strings = function (v) { return (Array.isArray(v) ? v : []).filter(nonEmpty); };
+        questions.push(
+          Object.assign(base, {
+            id: pid,
+            type: "problem",
+            level: LEVELS.indexOf(q.level) !== -1 ? q.level : "beginner",
+            starter: nonEmpty(q.starter) ? q.starter : "",
+            examples: strings(q.examples),
+            hint: nonEmpty(q.hint) ? q.hint : "",
+            solution: q.solution,
+            checks: strings(q.checks),
+          })
+        );
+        return;
+      }
 
       if (q.type === "input") {
         // Typed answer: a command, keyword or line of code.
@@ -220,7 +264,21 @@
     return { cert: cert, cards: content.cards, questions: content.questions, issues: content.issues };
   }
 
+  // Certification stacks (e.g. CCNP Security = core exam + one concentration).
+  function stacks() {
+    return (catalog().stacks || []).slice();
+  }
+  function stackOf(cert) {
+    return cert && cert.stack ? stacks().filter(function (s) { return s.id === cert.stack; })[0] || null : null;
+  }
+  function stackMembers(stackId) {
+    return catalog().certs.filter(function (c) { return c.stack === stackId; });
+  }
+
   SH.library = {
+    stacks: stacks,
+    stackOf: stackOf,
+    stackMembers: stackMembers,
     catalog: catalog,
     getCert: getCert,
     domainName: domainName,
@@ -228,5 +286,6 @@
     isPlanned: isPlanned,
     normalize: normalize,
     load: load,
+    LEVELS: LEVELS,
   };
 })(window);
