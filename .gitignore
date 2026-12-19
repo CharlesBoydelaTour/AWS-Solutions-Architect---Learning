@@ -1,0 +1,14 @@
+# Hidden/tool folders
+.vscode/
+
+# Legacy/scratch
+OLD/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Misc
+*.log
+__pycache__/
+*.pyc
