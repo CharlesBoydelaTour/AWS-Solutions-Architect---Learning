@@ -100,12 +100,31 @@
     return caseSensitive ? s : s.toLowerCase();
   }
 
+  // With anyOrder (command-line questions), the first word — the command —
+  // stays put and the remaining words (flags, values, targets) may come in any
+  // order: "nmap -p- -sV 10.0.0.5" equals "nmap -sV -p- 10.0.0.5". A leading
+  // "sudo" is ignored. The text is split into words before normalizing (a
+  // quoted string counts as one word), so "/query /v" or "samples/ rules.yar"
+  // aren't glued together by the punctuation rule above.
+  function orderKey(text, caseSensitive) {
+    var s = String(text == null ? "" : text)
+      .replace(/[\u2018\u2019\u201c\u201d"`]/g, "'")
+      .replace(/\s+/g, " ")
+      .trim();
+    var words = (s.match(/(?:[^\s']+|'[^']*')+/g) || [])
+      .map(function (w) { return normalizeAnswer(w, caseSensitive); })
+      .filter(Boolean);
+    if (words[0] === "sudo" && words.length > 1) words.shift();
+    return words.length ? [words[0]].concat(words.slice(1).sort()).join(" ") : "";
+  }
+
   // True when `given` matches any accepted answer after normalization.
-  function matchAnswer(given, accepted, caseSensitive) {
-    var g = normalizeAnswer(given, caseSensitive);
+  function matchAnswer(given, accepted, caseSensitive, anyOrder) {
+    var key = anyOrder ? orderKey : normalizeAnswer;
+    var g = key(given, caseSensitive);
     if (!g) return false;
     return accepted.some(function (a) {
-      return normalizeAnswer(a, caseSensitive) === g;
+      return key(a, caseSensitive) === g;
     });
   }
 

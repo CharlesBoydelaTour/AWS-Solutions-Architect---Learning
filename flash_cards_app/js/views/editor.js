@@ -129,7 +129,8 @@
           : '<label class="field-col"><span class="field-label">Accepted answers — one per line</span>' +
             '<textarea name="accepted" rows="3" class="mono" placeholder="show ip interface brief&#10;sh ip int br">' + esc(acceptedText) + "</textarea></label>" +
             '<div class="form-row checks"><label><input type="checkbox" name="caseSensitive"' + (q.caseSensitive ? " checked" : "") + "> Case-sensitive</label>" +
-            '<label><input type="checkbox" name="multiline"' + (q.multiline ? " checked" : "") + "> Multi-line answer (code)</label></div>") +
+            '<label><input type="checkbox" name="multiline"' + (q.multiline ? " checked" : "") + "> Multi-line answer (code)</label>" +
+            '<label><input type="checkbox" name="anyOrder"' + (q.anyOrder ? " checked" : "") + "> Command: flags in any order</label></div>") +
         '<label class="field-col"><span class="field-label">Explanation <span class="muted">(shown after answering)</span></span><textarea name="explanation" rows="2">' + esc(q.explanation || "") + "</textarea></label>" +
         '<div class="form-actions"><button class="btn primary" type="submit">' + (state.question ? "Save question" : "Add question") + "</button>" +
         (state.question ? '<button class="btn" type="button" data-act="cancel-q">Cancel</button>' : "") + "</div>" +
@@ -348,6 +349,7 @@
           q.answer = acc;
           if (f.caseSensitive.checked) q.caseSensitive = true;
           if (f.multiline.checked) q.multiline = true;
+          if (f.anyOrder.checked) q.anyOrder = true;
         }
         if (existing) deck.questions[deck.questions.indexOf(existing)] = q;
         else deck.questions.unshift(q);

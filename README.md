@@ -10,6 +10,7 @@ Free, offline study app for cloud, networking, programming and security certific
   - Multiple choice, including "choose TWO" questions.
   - Typed questions for CLI and programming courses, where you write the command or code yourself (IOS, NX-OS, FortiOS, AWS CLI, Python, Java, Go, Rust, C++ and more).
   - Typed answers are matched leniently (whitespace, quote style, trailing semicolons), and you can count an answer that was right but worded differently.
+  - Command-line PBQs (nmap, tcpdump, tshark, Zeek, Volatility, YARA, dig, Splunk SPL, PowerShell…) can accept flags and arguments in any order, so `nmap -p- -sV host` and `nmap -sV -p- host` are both right.
 - **Exam mode:** a timed, exam-length quiz.
 - **Grading and study advice:**
   - Each quiz is graded on a four-band scale: Needs work, Borderline, On track, Exam ready.
@@ -69,6 +70,7 @@ StudyHub.library.register("<id>", {
 
    - Multiple choice: `answer` is an option index; an array of indices makes it a "choose N" question.
    - Typed: `answer` is a string or a list of accepted strings.
+   - Add `"anyOrder": true` to a typed command question to accept its flags and arguments in any order. The first word must be the command, a leading `sudo` is ignored, and a quoted string counts as one word.
 
 3. Run the validator:
 

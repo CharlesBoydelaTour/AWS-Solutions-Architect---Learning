@@ -13,9 +13,11 @@
 //   - `answer` is a zero-based index (or an array of indices for "choose two").
 // Question (typed answer — commands, keywords, code):
 //   { type: "input", domain, topic?, prompt, code?, answer: "x" | ["x", "y"],
-//     multiline?, caseSensitive?, placeholder?, explanation }
+//     multiline?, caseSensitive?, anyOrder?, placeholder?, explanation }
 //   - `answer` lists every accepted answer; matching ignores whitespace and
 //     quote-style differences (see StudyHub.util.normalizeAnswer).
+//   - `anyOrder: true` (CLI questions) keeps the first word fixed and accepts
+//     the remaining flags/arguments in any order; a leading sudo is ignored.
 //   - `code` is optional context shown above the input, e.g. a snippet with ____.
 //   - `domain` is always a domain id from the catalog entry.
 //   - `id` is optional; when absent a stable id is derived from the text, so
@@ -131,6 +133,7 @@
             accepted: accepted,
             multiline: !!q.multiline,
             caseSensitive: !!q.caseSensitive,
+            anyOrder: !!q.anyOrder,
             placeholder: nonEmpty(q.placeholder) ? q.placeholder : "",
           })
         );

@@ -214,7 +214,8 @@
           (it.locked ? " readonly" : "") + ' placeholder="' + esc(q.placeholder || "Type your answer…") + '" value="' + esc(it.typed) + '">';
       hintEl.innerHTML = q.multiline
         ? "<kbd>Ctrl</kbd>+<kbd>Enter</kbd> submit / next · whitespace and quote style don't matter"
-        : "<kbd>Enter</kbd> submit / next · whitespace and quote style don't matter" + (q.caseSensitive ? " (case does)" : "");
+        : "<kbd>Enter</kbd> submit / next · whitespace and quote style don't matter" + (q.caseSensitive ? " (case does)" : "") +
+          (q.anyOrder ? " · flags in any order" : "");
 
       body.innerHTML =
         header(q) + codeBlock(q.code) +
@@ -296,7 +297,7 @@
       if (it.locked) return;
       if (isTyped(it.q)) {
         if (!it.typed.trim()) return;
-        it.right = U.matchAnswer(it.typed, it.q.accepted, it.q.caseSensitive);
+        it.right = U.matchAnswer(it.typed, it.q.accepted, it.q.caseSensitive, it.q.anyOrder);
       } else {
         if (it.chosen.length !== need()) return;
         it.right = sameSet(it.chosen, it.correct);

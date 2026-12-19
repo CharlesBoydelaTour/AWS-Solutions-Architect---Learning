@@ -8,7 +8,7 @@
 //   domains:   [ { id, name, weight? } ],
 //   cards:     [ { id, domain, topic?, front, back, code?, priority? } ],
 //   questions: [ { id, domain, topic?, prompt, code?, options, answer, explanation }        // multiple choice
-//              | { id, type: "input", domain, prompt, code?, answer: [..], caseSensitive?, multiline?, explanation } ],
+//              | { id, type: "input", domain, prompt, code?, answer: [..], caseSensitive?, multiline?, anyOrder?, explanation } ],
 //   source?: { kind: "objectives", title }, created, updated
 // }
 (function (root) {
