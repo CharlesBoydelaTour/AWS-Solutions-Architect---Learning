@@ -41,7 +41,7 @@ Free, offline study app for cloud, networking, programming and security certific
 | Original Look | First Overhaul (Median) | Current Look |
 |:---:|:---:|:---:|
 | *Original single-exam AWS SAA-C03 flashcard app by CharlesBoydelaTour.* | *Initial multi-certification Cert Study Hub (37 courses, dark theme, custom decks).* | *Latest release with Google Cloud, OSINT & CCNP stacks, topology diagrams, Code Arcade & celebrations.* |
-| ![Original AWS SAA-C03 Flashcards](docs/OldDesign.png) | ![Median Cert Study Hub Look](docs/NewDesign.png) | ![Current Study Hub Look](docs/CurrentDesign.png) |
+| ![Original AWS SAA-C03 Flashcards](flash_cards_app/assets/screenshots/OldDesign.png) | ![Median Cert Study Hub Look](flash_cards_app/assets/screenshots/NewDesign.png) | ![Current Study Hub Look](docs/CurrentDesign.png) |
 <img width="1344" height="756" alt="image" src="https://github.com/user-attachments/assets/bdd52b9e-bff3-471c-bc19-ef89e927d4d5" />
 
 
