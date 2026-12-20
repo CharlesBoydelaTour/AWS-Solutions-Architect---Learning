@@ -19,6 +19,10 @@ Free, offline study app for cloud, networking, programming and security certific
   - **Syntax Quest** — top-down adventure RPG with turn-based battles where spells land only on correct answers.
   - **Byte Tamers** — catch, train and battle code creatures, challenge trainers and the Champion.
   - **Ashen Wilds** — first-person hack-and-slash in a snowy ruined valley: blocking, power attacks, spells, runestones and a boss.
+- **Dungeon Tabletop (every course):** a card-driven dungeon crawl run by a Game Master who narrates every scene and can read it aloud (pick a voice, or turn on fast text). Choose a hero (Warrior, Mage, Rogue or Cleric), name them, and descend ten floors of the sunken Archive, choosing doors to monsters, elite foes, mysteries, rest shrines and a merchant, down to the Hollow Lich.
+  - **Skill checks** roll a d20 plus your stat against a difficulty. Before each roll the GM asks a course question: answer it right to roll with advantage.
+  - **Battles** are played with a deck of ability cards: 3 energy and 5 cards a turn, attack rolls against the foe's armor class, block, healing, poison and burn. You can see the foe's next move. **LORE** cards only reach full power if you answer the course question.
+  - Win gold, potions and new cards, remove cards at shrines or the merchant, and face the Brass Oracle's three questions. Your run is saved between floors and your answers count toward the course's quiz stats. Courses without multiple-choice questions use questions built from their flashcards.
 - **Celebrations:** confetti and a banner when you pass a course (score at or above its target), reach "Exam ready" in exam mode, complete a certification stack, master a whole deck, ace a flashcard session or level up in the arcade. Passed courses get a 🎓 badge. Confetti is skipped when your system asks for reduced motion.
 - **Exam mode:** a timed, exam-length quiz.
 - **Grading and study advice:**
@@ -64,7 +68,7 @@ Free, offline study app for cloud, networking, programming and security certific
 flash_cards_app/
   index.html              App shell
   assets/styles.css       Design system (light/dark, vendor accents)
-  js/                     util, scheduler, store, library, decks, objectives, pdftext, ui, grading, diagram, views/*, app (hash router)
+  js/                     util, scheduler, store, library, decks, objectives, pdftext, ui, grading, diagram, views/* (incl. tabletop: Dungeon Tabletop), app (hash router)
   js/games/               Code Arcade: gfx (WebGPU + Canvas2D), lang (mini interpreter), kit, race, quest, tamer, vale
   data/catalog.js         Every course: metadata, exam facts, domains and weights
   data/certs/<id>.js      Cards and questions for one course (lazy-loaded)
@@ -111,6 +115,7 @@ python3 tools/validate_content.py          # add --strict to fail on warnings
   - Typed command PBQs with order-insensitive CLI grading for CLI- and tool-focused courses.
   - Coding problems (beginner to advanced) and language architecture and deep-dive questions for the programming courses.
   - The Code Arcade: Code Racer, Syntax Quest, Byte Tamers and Ashen Wilds, all controlled by code.
+  - Dungeon Tabletop: a Game Master-narrated card dungeon crawl with d20 skill checks, playable in every course.
   - The Git course, the Network Engineering & Architecture course with topology diagrams, and the CCNP specialty stacks with every concentration.
   - The Google Cloud library (Cloud Digital Leader, Associate Cloud Engineer, Professional Cloud Network Engineer, Professional Cloud Security Engineer), Anthropic Security & Safety, and the SQL, KQL and YAML courses.
   - The Bash and PowerShell scripting courses, and Code Arcade support for Bash, PowerShell, SQL, KQL and YAML.

@@ -421,6 +421,7 @@
       (allProblems.length ? problemsPanel() : "") +
       "</div>" +
       (cert.game && SH.gameKit ? gamePanel() : "") +
+      (SH.views.tabletop && (content.cards.length >= 4 || questions.length) ? tabletopPanel() : "") +
 
       readinessHtml(cert, content, record, today) +
 
@@ -449,6 +450,22 @@
         '<div class="gp-stats"><span class="gp-lv">Lv ' + li.level + '</span><span class="xpbar"><i style="width:' + li.pct + '%"></i></span><span>' + gp.xp + " XP · ◎ " + gp.coins + "</span></div></div>" +
         '<div class="gp-side"><code class="gp-code">' + esc(SH.lang.format(cert.game, "arcade", "play", ["race"])) + "</code>" +
         '<a class="btn primary" href="' + UI.href(["cert", cert.id, "game"]) + '">Open the arcade</a></div>' +
+        "</section>"
+      );
+    }
+
+    function tabletopPanel() {
+      var tr = {};
+      try { tr = (JSON.parse(localStorage.getItem("studyhub/tabletop/v1") || "{}") || {})[cert.id] || {}; } catch (e) { /* storage blocked */ }
+      return (
+        '<section class="panel tabletop-panel" aria-labelledby="tt-h">' +
+        '<div class="gp-text"><p class="eyebrow">Game mode · tabletop RPG</p>' +
+        '<h2 id="tt-h">Dungeon Tabletop</h2>' +
+        '<p class="muted">A card-driven dungeon crawl narrated by a Game Master, who can read the story aloud. Pick a hero, choose doors, roll the d20 and battle with a deck of ability cards. Answer course questions to gain advantage and unleash LORE cards. Answers count toward your quiz stats.</p>' +
+        (tr.runs ? '<p class="tt-panel-rec">' + tr.runs + " adventures · " + (tr.wins || 0) + " victories · deepest floor " + (tr.best || 0) + "</p>" : "") +
+        "</div>" +
+        '<div class="gp-side"><span class="tt-panel-dice" aria-hidden="true">🎲🧙🂠</span>' +
+        '<a class="btn primary" href="' + UI.href(["cert", cert.id, "tabletop"]) + '">' + (tr.save ? "Continue adventure" : "Sit at the table") + "</a></div>" +
         "</section>"
       );
     }
