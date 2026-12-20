@@ -35,6 +35,15 @@ Free, offline study app for cloud, networking, programming and security certific
 - **Custom decks:** create your own decks with sections (optionally weighted), flashcards (including code-formatted backs), multiple-choice questions (choose one or several) and type-the-answer questions. Bulk-add cards from `front | back` lines. Decks are saved in your browser, appear under **My Decks** on the home page, use the same spaced repetition, quizzes and grading as the built-in courses, and can be exported or imported as `.deck.json` files.
 - **Progress:** saved in your browser (localStorage). Export and import it as JSON from the home page.
 - **Light and dark themes**, keyboard shortcuts, and layouts that work on phones and desktops.
+- Page restyled, 
+## Screenshots
+
+| Original Look | First Overhaul (Median) | Current Look |
+|:---:|:---:|:---:|
+| *Original single-exam AWS SAA-C03 flashcard app by CharlesBoydelaTour.* | *Initial multi-certification Cert Study Hub (37 courses, dark theme, custom decks).* | *Latest release with Google Cloud, OSINT & CCNP stacks, topology diagrams, Code Arcade & celebrations.* |
+| ![Original AWS SAA-C03 Flashcards](docs/OldDesign.png) | ![Median Cert Study Hub Look](docs/NewDesign.png) | ![Current Study Hub Look](docs/CurrentDesign.png) |
+<img width="1344" height="756" alt="image" src="https://github.com/user-attachments/assets/bdd52b9e-bff3-471c-bc19-ef89e927d4d5" />
+
 
 ## Courses
 
