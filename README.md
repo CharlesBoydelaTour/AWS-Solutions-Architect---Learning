@@ -93,7 +93,7 @@ python3 tools/validate_content.py          # add --strict to fail on warnings
 ## Credits
 
 - **Original author and idea:** [CharlesBoydelaTour](https://github.com/CharlesBoydelaTour) — created the original SAA-C03 study kit: the offline spaced-repetition flashcard app and the study notes in `clean_notes/`.
-- **Contributor:** [LuiyTheNinja](https://github.com/LuiyTheNinja) (JCooper) — major changes:
+- **Contributor:** [LuiyTheNinja](https://github.com/LuiyTheNinja) (James Cooper) — major changes:
   - Restructured the single-exam app into a multi-certification Study Hub with a course catalog and lazy-loaded content.
   - New UI: light/dark mode toggle, search, vendor filters and navigation by certifying body.
   - Multiple certification tracks: AWS, networking, programming & AI, and security.
@@ -107,7 +107,6 @@ python3 tools/validate_content.py          # add --strict to fail on warnings
   - The Bash and PowerShell scripting courses, and Code Arcade support for Bash, PowerShell, SQL, KQL and YAML.
   - The OSINT Specialist stack: OSINT Investigations core plus threat intelligence, geolocation & verification, corporate due diligence and attack surface specialties.
   - Confetti and celebrations for passed courses, completed stacks and mastered decks.
-- **Development assistance:** built with help from [Claude](https://www.anthropic.com/claude) (Anthropic).
 
 ## Notes
 
