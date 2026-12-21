@@ -1,5 +1,0 @@
-# This directory holds the dependency-free, dual-mode logic modules
-# (FC namespace in the browser; module.exports under Node).
-# Populated by later tasks: domains.js, deck-loader.js, scheduler.js,
-# score-tracker.js, filter-controller.js, session-controller.js,
-# progress-store.js, exporter.js, view.js
